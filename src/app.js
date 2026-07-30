@@ -4,8 +4,8 @@ const helmet = require("helmet");
 const morgan = require("morgan");
 const cookieParser = require("cookie-parser");
 const path = require("path");
-
 const routes = require("./routes");
+const connectDB = require("./config/db");
 const { notFound, errorHandler } = require("./middlewares/error.middleware");
 
 const app = express();
@@ -30,6 +30,24 @@ app.use(cookieParser());
 if (process.env.NODE_ENV === "development") {
   app.use(morgan("dev"));
 }
+
+// Ensure DB is connected before handling any request (needed for serverless)
+let isConnected = false;
+app.use(async (req, res, next) => {
+  if (!isConnected) {
+    try {
+      await connectDB();
+      isConnected = true;
+    } catch (err) {
+      return res.status(500).json({
+        success: false,
+        statusCode: 500,
+        message: "Database connection failed",
+      });
+    }
+  }
+  next();
+});
 
 // Serve uploaded images statically
 app.use("/uploads", express.static(path.join(__dirname, "..", "uploads")));
