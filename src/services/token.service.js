@@ -14,8 +14,8 @@ const generateRefreshToken = (userId) => {
 
 const cookieOptions = {
   httpOnly: true,
-  secure: process.env.COOKIE_SECURE === "true",
-  sameSite: "lax",
+  secure: true,
+  sameSite: "none",
 };
 
 const sendTokenCookies = (res, accessToken, refreshToken) => {
